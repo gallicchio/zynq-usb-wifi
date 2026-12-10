@@ -1,0 +1,1 @@
+rtl8xxxu from linux v6.6.162 (git.kernel.org stable), built for 5.15.19-xilinx-v2022.1 via backport-rtl8xxxu-to-5.15.py

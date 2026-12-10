@@ -1,0 +1,23 @@
+#!/bin/sh
+# /usr/local/sbin/wifi-probe-recover <devpath-of-usb-interface>
+# Scheduled by /etc/udev/rules.d/79-usb-wifi-hotplug.rules ~8 s after a Realtek/Edimax USB interface appears.
+#
+# Why: the RTL8188EUS (rtl8xxxu) fails its FIRST probe after power-up (boot or plug-in) with -EAGAIN during
+# firmware download. Re-binding without a reset then "succeeds" but leaves the receiver dead (scans find
+# nothing). A USB reset before the next probe gives a clean, working init every time.
+# Acts only on interfaces claimed by rtl8xxxu or rtw88 that have no driver bound; at most 3 resets per device.
+intf="/sys$1"
+[ -d "$intf" ] || exit 0
+dev=$(dirname "$intf"); key=$(basename "$dev"); cnt="/run/wifi-probe-recover.$key"
+if [ -e "$intf/driver" ]; then rm -f "$cnt"; exit 0; fi
+mods=$(modprobe -R "$(cat "$intf/modalias")" 2>/dev/null | tr '\n' ' ')
+case " $mods" in *" rtl8xxxu "*|*" rtw_"*) ;; *) exit 0 ;; esac
+n=$(cat "$cnt" 2>/dev/null || echo 0)
+if [ "$n" -ge 3 ]; then logger -t wifi-probe-recover "$key: probe still failing after 3 USB resets, giving up"; exit 0; fi
+echo $((n + 1)) > "$cnt"
+logger -t wifi-probe-recover "$key (${mods% }): no driver bound, USB reset #$((n + 1)) and re-probe"
+sync; echo 3 > /proc/sys/vm/drop_caches
+usbreset "$(printf %03d "$(cat "$dev/busnum")")/$(printf %03d "$(cat "$dev/devnum")")" >/dev/null 2>&1
+sleep 2
+[ -e "$intf/driver" ] || echo "$(basename "$intf")" > /sys/bus/usb/drivers_probe 2>/dev/null
+exit 0

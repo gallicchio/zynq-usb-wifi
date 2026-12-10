@@ -1,0 +1,9 @@
+# USB WiFi adapters (Realtek 0bda, Edimax 7392): see /usr/local/sbin/rtw88-hotplug for why.
+# PROGRAM runs synchronously while rules are processed, i.e. before 80-drivers.rules loads the driver.
+ACTION=="add",    SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0bda", PROGRAM="/usr/local/sbin/rtw88-hotplug add"
+ACTION=="add",    SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="7392", PROGRAM="/usr/local/sbin/rtw88-hotplug add"
+ACTION=="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_VENDOR_ID}=="0bda", RUN+="/usr/local/sbin/rtw88-hotplug remove"
+ACTION=="remove", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_VENDOR_ID}=="7392", RUN+="/usr/local/sbin/rtw88-hotplug remove"
+# If the WiFi driver's probe of an interface fails (RTL8188EUS: first probe after power-up), reset the USB
+# device and re-probe. Runs 8 s later as a transient systemd unit so udev is not blocked.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_interface", ATTRS{idVendor}=="0bda|7392", RUN+="/usr/bin/systemd-run --no-block --collect --on-active=8 /usr/local/sbin/wifi-probe-recover %p"

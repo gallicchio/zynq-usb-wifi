@@ -1,0 +1,9 @@
+=== WiFi adapter test  2026-11-20T03:19:34+00:00
+board_kernel=5.15.19-xilinx-v2022.1  board_eth0=192.168.4.68/22
+usb_id=7392:b811  product="Realtek Edimax N150 Adapter"
+chip="RTL8188EU rev D (TSMC) romver 0"  driver=rtl8xxxu  module=/lib/modules/5.15.19-xilinx-v2022.1/updates/rtl8xxxu/rtl8xxxu.ko
+bands=2.4GHz  modes=monitor
+probe_failures_logged_this_boot=0  recover_resets_all_boots=1
+probe_test: 5 USB resets -> working=5 rx_dead=0 probe_failed=0  (BSSes per scan: 2 4 3 3 3)
+home_ap_seen: 2.4GHz=no  5GHz=no
+=== end

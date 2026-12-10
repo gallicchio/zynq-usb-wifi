@@ -1,0 +1,84 @@
+diff --git a/Makefile b/Makefile
+index 51a787c..6691c34 100644
+--- a/Makefile
++++ b/Makefile
+@@ -36,6 +36,16 @@ ifeq ("","$(wildcard MOK.der)")
+ NO_SKIP_SIGN := y
+ endif
+ 
++# Build knobs for embedded targets: NO_PCI=y / NO_SDIO=y skip the PCI / SDIO bus modules.
++# (The SDIO code needs kernel >= 6.4 APIs such as guard(mutex) and does not build for 5.15;
++#  neither bus is present on a PYNQ-Z2 USB-only setup.)
++ifeq ($(NO_PCI), y)
++CONFIG_PCI :=
++endif
++ifeq ($(NO_SDIO), y)
++CONFIG_MMC :=
++endif
++
+ ccflags-y += -O2 -std=gnu11 -Wno-declaration-after-statement
+ ccflags-y += -DCONFIG_RTW88_LEDS=1
+ ccflags-y += -DCONFIG_RTW88_DEBUG=1
+diff --git a/main.h b/main.h
+index 1f18827..dfff430 100644
+--- a/main.h
++++ b/main.h
+@@ -23,6 +23,11 @@
+ #include <linux/interrupt.h>
+ #include <linux/workqueue.h>
+ 
++#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 3, 0)
++/* FIELD_PREP_CONST() is missing on older kernels; same fallback rtw8703b.c already uses */
++#define FIELD_PREP_CONST FIELD_PREP
++#endif
++
+ #include "util.h"
+ #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 8, 0)
+ #include <linux/etherdevice.h>
+@@ -36,6 +41,33 @@
+ #define RHEL_RELEASE_VERSION(a, b) a<<8 & b
+ #endif
+ 
++#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 13, 0)
++/* ieee80211_purge_tx_queue() was only exported to drivers in kernel 6.13
++ * ("wifi: mac80211: export ieee80211_purge_tx_queue() for drivers").
++ * Same body as the mac80211 version, for older kernels such as 5.15 / 6.6. */
++static inline void rtw_compat_purge_tx_queue(struct ieee80211_hw *hw,
++					     struct sk_buff_head *skbs)
++{
++	struct sk_buff *skb;
++
++	while ((skb = __skb_dequeue(skbs)))
++		ieee80211_free_txskb(hw, skb);
++}
++#define ieee80211_purge_tx_queue rtw_compat_purge_tx_queue
++#endif
++
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 16, 0)
++/* Before 5.16, device_get_mac_address() lived in <linux/property.h> as
++ * void *device_get_mac_address(dev, addr, alen) returning NULL on failure;
++ * 5.16+ has int device_get_mac_address(dev, addr) returning 0 on success. */
++#include <linux/property.h>
++static inline int rtw_compat_device_get_mac_address(struct device *dev, char *addr)
++{
++	return device_get_mac_address(dev, addr, ETH_ALEN) ? 0 : -ENOENT;
++}
++#define device_get_mac_address rtw_compat_device_get_mac_address
++#endif
++
+ #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 12, 0)
+ /* Taken from kernel 6.18.1: include/linux/device/devres.h
+  * Removed size_dup(...) to support kernels older than 5.15. */
+diff --git a/rtw8723bs.c b/rtw8723bs.c
+index a185bf1..dd6c654 100644
+--- a/rtw8723bs.c
++++ b/rtw8723bs.c
+@@ -5,7 +5,7 @@
+  */
+ 
+ #include <linux/mmc/sdio_func.h>
+-#include <linux/mmc/sdio_ids.h>
++#include "sdio_ids.h"
+ #include <linux/module.h>
+ #include "main.h"
+ #include "rtw8723b.h"

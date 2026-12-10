@@ -1,0 +1,15 @@
+=== WiFi adapter test  2026-11-20T04:21:26+00:00
+board_kernel=5.15.19-xilinx-v2022.1  board_eth0=192.168.4.68/22
+usb_id=0bda:8812  product="Realtek 802.11n NIC"
+chip="rtw_8812au 1-1:1.0: Firmware version 52.14.0"  driver=rtw_8812au  module=/lib/modules/5.15.19-xilinx-v2022.1/updates/rtw88/rtw_8812au.ko
+bands=2.4GHz,5GHz  modes=IBSS,AP,monitor,P2P-GO
+probe_failures_logged_this_boot=0  recover_resets_all_boots=1
+probe_test: 5 USB resets -> working=5 rx_dead=0 probe_failed=0  (BSSes per scan: 23 20 24 20 22)
+home_ap_seen: 2.4GHz=yes ch_freq=2462 signal=-22.00dBm  5GHz=yes ch_freq=5180 signal=-30.00dBm
+rx_health_2.4GHz: heard 88 of ~98 home-AP beacons in 10 s (89%)
+rx_health_5GHz: heard 92 of ~98 home-AP beacons in 10 s (93%)
+home_2.4GHz: connected in 18.3s (timeouts=1), DHCP ok, -22 dBm, tx 144.4 MBit/s MCS 15 short GI
+home_2.4GHz: ping_gw_50 loss=0% avg_rtt=2.810ms | iperf3_to_LAN: tx=85.3 rx=82.4 Mbit/s | internet_dl=7.07 MB/s | 60s_ping_loss=0%
+home_5GHz: connected in 6.5s (timeouts=0), DHCP ok, -34 dBm, tx 780.0 MBit/s VHT-MCS 9 80MHz VHT-NSS 2
+home_5GHz: ping_gw_50 loss=0% avg_rtt=1.796ms | iperf3_to_LAN: tx=200.5 rx=155.1 Mbit/s | internet_dl=15.89 MB/s | 60s_ping_loss=0%
+=== end

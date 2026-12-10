@@ -1,0 +1,9 @@
+# Secrets: never commit
+password.txt
+link-password.txt
+*.tgz
+
+# Regenerable: build trees and third-party driver checkouts (host-tools fetch them)
+/build/
+/drivers/
+__pycache__/

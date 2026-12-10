@@ -1,0 +1,52 @@
+zynq-usb-wifi: USB WiFi adapters on Zynq boards, with drivers cross-compiled
+for each board's exact kernel.
+
+  Scripts and documentation   MIT License (below)
+             host-tools/, board/, README.md, CLAUDE_CODE_CHAT.md, results/.
+
+  Linux kernel code           GNU General Public License, version 2
+             patches/ (a patch to rtw88), the output of
+             host-tools/backport-rtl8xxxu-to-5.15.py, and the kernel modules
+             under prebuilt/*/rtw88/ and prebuilt/*/rtl8xxxu/, which are built
+             from:
+               * rtw88: https://github.com/lwfinger/rtw88 at the commit named
+                 in prebuilt/<release>/rtw88/SOURCE.txt, with patches/ applied
+                 (host-tools/build-rtw88.sh fetches and patches it);
+               * rtl8xxxu: Linux v6.6.162, drivers/net/wireless/realtek/rtl8xxxu
+                 from git.kernel.org stable (host-tools/build-rtl8xxxu.sh
+                 fetches it).
+             kernel-config/ holds each board image's kernel .config and
+             Module.symvers, copied from the board.
+             Full text: LICENSES/GPL-2.0.txt
+
+  Firmware                    Realtek's redistribution licence
+             prebuilt/*/firmware/rtw88/*.bin are unmodified copies of
+             linux-firmware's rtw88/ files, as shipped in the rtw88 tree.
+             Full text: LICENSES/LICENCE.rtlwifi_firmware.txt
+
+PYNQ and Zynq are trademarks of AMD.  Realtek is a trademark of Realtek
+Semiconductor Corporation.  This project is not affiliated with either.
+
+------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Jason Gallicchio
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

@@ -1,0 +1,2 @@
+Linux version 5.15.19-xilinx-v2022.1 (oe-user@oe-host) (arm-xilinx-linux-gnueabi-gcc (GCC) 11.2.0, GNU ld (GNU Binutils) 2.37.20210721) #1 SMP PREEMPT Mon Apr 11 17:52:14 UTC 2022
+vermagic:       5.15.19-xilinx-v2022.1 SMP preempt mod_unload modversions ARMv7 p2v8 

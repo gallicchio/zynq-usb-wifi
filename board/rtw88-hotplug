@@ -1,0 +1,26 @@
+#!/bin/sh
+# /usr/local/sbin/rtw88-hotplug  <add|remove>   -- called from /etc/udev/rules.d/79-usb-wifi-hotplug.rules
+#
+# Why: mac80211's ieee80211_register_hw() needs one 128 KB physically-contiguous allocation (order 5,
+# ieee80211_txq_setup_flows). The PYNQ kernels have CONFIG_COMPACTION disabled, so on this 512 MB board that
+# allocation fails with "page allocation failure: order:5" once memory has fragmented (typically after
+# some uptime). Dropping the page cache right before the driver probes frees large contiguous regions.
+#
+# add    : drop caches (runs via udev PROGRAM, i.e. before udev loads the driver module for the device)
+# remove : unload now-idle USB WiFi modules, so the next hot-plug goes through udev (and this script) again
+#          instead of being probed directly by the still-loaded driver.
+case "$1" in
+  add)
+    sync
+    echo 3 > /proc/sys/vm/drop_caches
+    ;;
+  remove)
+    # repeatedly remove rtw88 / rtl8xxxu modules whose use count is 0 (leaf modules first)
+    for pass in 1 2 3 4; do
+      for m in $(awk '($1 ~ /^rtw_/ || $1 == "rtl8xxxu") && $3 == 0 {print $1}' /proc/modules); do
+        /sbin/rmmod "$m" 2>/dev/null || true
+      done
+    done
+    ;;
+esac
+exit 0

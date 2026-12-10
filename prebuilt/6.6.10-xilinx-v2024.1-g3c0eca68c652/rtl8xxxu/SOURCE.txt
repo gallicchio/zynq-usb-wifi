@@ -1,0 +1,1 @@
+rtl8xxxu from linux v6.6.162 (git.kernel.org stable), built for 6.6.10-xilinx-v2024.1-g3c0eca68c652

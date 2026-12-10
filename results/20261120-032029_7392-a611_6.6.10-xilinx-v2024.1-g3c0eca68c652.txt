@@ -1,0 +1,11 @@
+=== WiFi adapter test  2026-11-20T03:20:31+00:00
+board_kernel=6.6.10-xilinx-v2024.1-g3c0eca68c652  board_eth0=192.168.4.69/22
+usb_id=7392:a611  product="Realtek Edimax Wi-Fi N150 Bluetooth4.0 USB Adapter"
+chip="RTL8723BU rev E (SMIC) romver 0"  driver=rtl8xxxu  module=/lib/modules/6.6.10-xilinx-v2024.1-g3c0eca68c652/updates/rtl8xxxu/rtl8xxxu.ko
+bands=2.4GHz  modes=AP,monitor
+probe_failures_logged_this_boot=0  recover_resets_all_boots=0
+probe_test: 5 USB resets -> working=5 rx_dead=0 probe_failed=0  (BSSes per scan: 3 4 5 2 4)
+home_ap_seen: 2.4GHz=yes ch_freq=2462 signal=-46.00dBm  5GHz=no
+rx_health_2.4GHz: heard 37 of ~98 home-AP beacons in 10 s (37%)
+home_2.4GHz: connected in 38.4s (timeouts=0) but DHCP FAILED
+=== end
